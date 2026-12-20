@@ -27,8 +27,8 @@ def eval_tf(size):
     return T.Compose([T.Resize(int(size * 1.14)), T.CenterCrop(size), T.ToTensor(), T.Normalize(MEAN, STD)])
 
 
-def read_split(split, classes):
-    with open(os.path.join(ROOT, "data", "splits.csv"), encoding="utf-8") as f:
+def read_split(split, classes, splits_file="splits.csv"):
+    with open(os.path.join(ROOT, "data", splits_file), encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f) if r["split"] == split]
     idx = {c: i for i, c in enumerate(classes)}
     if split == "ood":  # чужие марки: истинного класса среди наших нет -> метка -1

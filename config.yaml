@@ -34,6 +34,23 @@ commons:
                lego, brochure, poster, sign, map, taillight,
                headlight, detail, inside, innenraum, cutaway, crash]
 
+# Эксперимент «local»: обучающие фото тех МОДЕЛЕЙ, которые реально ездят в Алматы
+# (выбраны по составу моего теста ДО оценки на тесте). Те же марки-классы.
+commons_local:
+  depth: 1
+  max_per_class: 150
+  thumb_width: 512
+  max_categories: 200
+  per_category_cap: 15
+  out_dir: web_local
+  categories:
+    toyota:    ["Toyota Camry", "Toyota Corolla", "Toyota RAV4", "Toyota Land Cruiser Prado", "Toyota Windom", "Toyota Avensis Verso"]
+    hyundai:   ["Hyundai Accent", "Hyundai Solaris", "Hyundai Elantra", "Hyundai Sonata", "Hyundai Tucson", "Hyundai i30"]
+    kia:       ["Kia Rio", "Kia Cerato", "Kia Sportage", "Kia K5", "Kia Optima", "Kia Picanto"]
+    chevrolet: ["Chevrolet Cobalt", "Chevrolet Lacetti", "Chevrolet Nexia", "Chevrolet Cruze", "Chevrolet Malibu", "Chevrolet Equinox", "Chevrolet Tracker", "Chevrolet Onix"]
+    audi:      ["Audi 80", "Audi 100", "Audi A4 B5", "Audi A6 C5", "Audi A4", "Audi A6"]
+    daewoo:    ["Daewoo Nexia", "Daewoo Matiz", "Daewoo Gentra", "Daewoo Lacetti", "Daewoo Nubira"]
+
 split:
   val_fraction: 0.2        # доля валидации из веб-данных
   seed: 0

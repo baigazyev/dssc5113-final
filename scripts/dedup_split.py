@@ -11,6 +11,7 @@
        docs/web_check/<класс>.jpg — контактные листы для ручной чистки мусора.
 Чтобы выкинуть мусор вручную: впиши имя файла в data/web_blacklist.txt и перезапусти.
 """
+import argparse
 import csv
 import os
 import sys
@@ -42,6 +43,12 @@ def hamming_matrix(a, b):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--web-dirs", default="web,web_extra", help="папки в data/ с веб-картинками")
+    ap.add_argument("--out", default="splits.csv", help="имя файла сплита в data/")
+    args = ap.parse_args()
+    web_dirs = args.web_dirs.split(",")
+    tag = "" if args.out == "splits.csv" else "_" + args.out.replace("splits_", "").replace(".csv", "")
     cfg = load_config()
     classes = cfg["classes"]
     rng = np.random.default_rng(cfg["split"]["seed"])
@@ -54,7 +61,7 @@ def main():
 
     # --- источники веба
     src = {}
-    for sf in ["web/sources.csv", "web_extra/sources_extra.csv"]:
+    for sf in [f"{d}/sources.csv" for d in web_dirs] + ["web_extra/sources_extra.csv"]:
         p = os.path.join(DATA, sf)
         if os.path.exists(p):
             with open(p, encoding="utf-8") as f:
@@ -68,7 +75,7 @@ def main():
     kept, removed = [], []
     for c in classes:
         items = []
-        for base in ["web", "web_extra"]:
+        for base in web_dirs:
             d = os.path.join(DATA, base, c)
             if not os.path.isdir(d):
                 continue
@@ -113,16 +120,16 @@ def main():
         print(f"{c:8s} веб: {len(items):4d}  оставлено: {n_total:4d}  val: {n_val}")
         sample = [os.path.join(DATA, r["file"]) for r in kept if r["label"] == c][:120]
         os.makedirs(os.path.join(ROOT, "docs", "web_check"), exist_ok=True)
-        contact_sheet(sample, os.path.join(ROOT, "docs", "web_check", f"{c}.jpg"), cols=10, tile=160)
+        contact_sheet(sample, os.path.join(ROOT, "docs", "web_check", f"{c}{tag}.jpg"), cols=10, tile=160)
 
     for r in test:
         kept.append(dict(file=f"test/{r['file']}", label=r["label"],
                          split="ood" if r["label"] == "other" else "test", group=r["car_id"]))
 
-    with open(os.path.join(DATA, "splits.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(DATA, args.out), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["file", "label", "split", "group"])
         w.writeheader(); w.writerows(kept)
-    with open(os.path.join(DATA, "removed.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(DATA, f"removed{tag}.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(["file", "reason"]); w.writerows(removed)
 
     # итоговая проверка утечки: минимальные расстояния между сплитами
@@ -140,7 +147,7 @@ def main():
         f"общих групп (автор) train/val: {len(gtr & gva)}",
         f"удалено: {len(removed)} (причины в data/removed.csv)",
     ]
-    open(os.path.join(ROOT, "results", "leakage_check.txt"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    open(os.path.join(ROOT, "results", f"leakage_check{tag}.txt"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 

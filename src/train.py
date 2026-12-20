@@ -44,14 +44,22 @@ def predict(model, loader, device):
 
 
 def log_run(row):
+    """Дописывает запуск в experiments/log.csv. Если набор колонок изменился,
+    файл переписывается с объединённым заголовком (старые строки не теряются)."""
     path = os.path.join(ROOT, "experiments", "log.csv")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    new = not os.path.exists(path)
-    with open(path, "a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(row.keys()))
-        if new:
-            w.writeheader()
-        w.writerow(row)
+    rows, fields = [], []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            rd = csv.DictReader(f)
+            fields = list(rd.fieldnames or [])
+            rows = list(rd)
+    fields += [k for k in row if k not in fields]
+    rows.append(row)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
 
 
 def main():
@@ -62,6 +70,7 @@ def main():
     ap.add_argument("--lr", type=float)
     ap.add_argument("--aug", choices=["full", "none"], default="full")
     ap.add_argument("--tag", default="main")
+    ap.add_argument("--splits", default="splits.csv", help="файл сплита в data/ (splits_local.csv для эксперимента local)")
     ap.add_argument("--no-pretrained", action="store_true", help="только для быстрой проверки кода без интернета")
     ap.add_argument("--limit", type=int, default=0, help="взять N примеров (дымовой тест)")
     args = ap.parse_args()
@@ -78,7 +87,7 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     set_seed(args.seed)
 
-    row = dict(run_id=run_id, tag=args.tag, model=args.model, seed=args.seed, aug=args.aug,
+    row = dict(run_id=run_id, tag=args.tag, splits=args.splits, model=args.model, seed=args.seed, aug=args.aug,
                epochs=hp["epochs"], lr=hp["lr"], weight_decay=hp["weight_decay"],
                batch_size=cfg["train"]["batch_size"], status="started", best_epoch="", val_macro_f1="",
                n_params="", train_minutes="", n_train="", n_val="", device=torch.cuda.get_device_name(0) if device == "cuda" else "cpu",
@@ -87,7 +96,7 @@ def main():
     t0 = time.time()
     try:
         size = cfg["train"]["img_size"]
-        tr, va = read_split("train", classes), read_split("val", classes)
+        tr, va = read_split("train", classes, args.splits), read_split("val", classes, args.splits)
         if args.limit:
             rng = np.random.default_rng(0)
             tr = [tr[i] for i in rng.permutation(len(tr))[:args.limit]]
@@ -128,7 +137,7 @@ def main():
             if f1 > best:
                 best = f1
                 row["best_epoch"] = ep
-                torch.save({"model": args.model, "classes": classes, "state_dict": model.state_dict(),
+                torch.save({"model": args.model, "classes": classes, "splits": args.splits, "state_dict": model.state_dict(),
                             "epoch": ep, "val_macro_f1": f1}, os.path.join(out, "best.pt"))
         with open(os.path.join(out, "history.json"), "w") as f:
             json.dump(hist, f, indent=1)

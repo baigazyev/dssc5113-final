@@ -35,7 +35,7 @@ def main():
     model.to(device)
     os.makedirs(os.path.join(ROOT, "predictions"), exist_ok=True)
     for split in args.splits.split(","):
-        items = read_split(split, classes)
+        items = read_split(split, classes, ck.get("splits", "splits.csv"))
         if not items:
             print(f"{args.run} {split}: пусто, пропускаю")
             continue

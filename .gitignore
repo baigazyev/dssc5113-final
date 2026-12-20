@@ -19,3 +19,4 @@ docs/sorting_overview_*
 docs/*_overview_*
 docs/detail_*
 data/test/_ocr_tmp.jpg
+data/web_local/*/

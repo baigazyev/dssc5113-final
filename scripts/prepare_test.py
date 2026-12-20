@@ -83,29 +83,52 @@ def is_sensitive(text):
     return sum(ch.isdigit() for ch in t) >= 2 or any(w in t for w in ADDRESS_WORDS)
 
 
-def ocr_boxes(full_rgb, out_w, out_h, tmp_path):
-    """Ищет текст Apple Vision на полноразмерном (уже повёрнутом) кадре и возвращает
-    рамки чувствительного текста в координатах уменьшенного кадра out_w x out_h."""
-    if not HAVE_VISION:
-        return []
-    full_rgb.save(tmp_path, quality=92)
+def _vision_pass(img, tmp_path):
+    """Один проход Apple Vision по картинке img. Возвращает список (x, y, w, h)
+    в долях img (начало координат сверху слева) для чувствительного текста."""
+    img.save(tmp_path, quality=92)
     handler = Vision.VNImageRequestHandler.alloc().initWithURL_options_(NSURL.fileURLWithPath_(tmp_path), None)
     req = Vision.VNRecognizeTextRequest.alloc().init()
     req.setRecognitionLevel_(0)            # 0 = accurate
     req.setUsesLanguageCorrection_(False)
+    req.setMinimumTextHeight_(0.0)         # по умолчанию 1/32 кадра -> мелкие номера на фоне пропускались
     try:
         req.setRecognitionLanguages_(["ru-RU", "en-US"])
     except Exception:
         pass
     handler.performRequests_error_([req], None)
-    boxes = []
+    out = []
     for obs in (req.results() or []):
         cands = obs.topCandidates_(1)
         if not cands or not is_sensitive(str(cands[0].string())):
             continue
-        bb = obs.boundingBox()                 # доли кадра, начало координат — СНИЗУ слева
-        x, y, w, h = bb.origin.x, bb.origin.y, bb.size.width, bb.size.height
-        boxes.append((int(x * out_w), int((1 - y - h) * out_h), int(w * out_w) + 1, int(h * out_h) + 1))
+        bb = obs.boundingBox()             # начало координат СНИЗУ слева
+        out.append((bb.origin.x, 1 - bb.origin.y - bb.size.height, bb.size.width, bb.size.height))
+    return out
+
+
+def ocr_boxes(full_rgb, out_w, out_h, tmp_path):
+    """Ищет текст Apple Vision: 1) весь кадр, 2) 3x3 перекрывающихся увеличенных куска —
+    так находятся маленькие номера машин на заднем плане и обрывки у края кадра.
+    Возвращает рамки в координатах уменьшенного кадра out_w x out_h."""
+    if not HAVE_VISION:
+        return []
+    W, H = full_rgb.size
+    rects = [(0.0, 0.0, 1.0, 1.0)]
+    n, ov = 3, 0.15
+    step = 1.0 / n
+    for i in range(n):
+        for j in range(n):
+            x0, y0 = max(0.0, i * step - ov / 2), max(0.0, j * step - ov / 2)
+            x1, y1 = min(1.0, (i + 1) * step + ov / 2), min(1.0, (j + 1) * step + ov / 2)
+            rects.append((x0, y0, x1, y1))
+    boxes = []
+    for (x0, y0, x1, y1) in rects:
+        crop = full_rgb.crop((int(x0 * W), int(y0 * H), int(x1 * W), int(y1 * H)))
+        for (fx, fy, fw, fh) in _vision_pass(crop, tmp_path):
+            gx, gy = x0 + fx * (x1 - x0), y0 + fy * (y1 - y0)
+            gw, gh = fw * (x1 - x0), fh * (y1 - y0)
+            boxes.append((int(gx * out_w), int(gy * out_h), int(gw * out_w) + 2, int(gh * out_h) + 2))
     return boxes
 
 

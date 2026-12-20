@@ -91,12 +91,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-per-class", type=int, default=None)
     ap.add_argument("--only", default=None, help="скачать только эти классы, через запятую")
+    ap.add_argument("--profile", default="commons", help="commons (основной) или commons_local (эксперимент local)")
     args = ap.parse_args()
     cfg = load_config()
-    cc = cfg["commons"]
+    cc = {**cfg["commons"], **cfg[args.profile]}
     max_n = args.max_per_class or cc["max_per_class"]
     skip = set(w.lower() for w in cc["skip_words"])
-    out_dir = os.path.join(ROOT, "data", "web")
+    out_dir = os.path.join(ROOT, "data", cc.get("out_dir", "web"))
     os.makedirs(out_dir, exist_ok=True)
     src_path = os.path.join(out_dir, "sources.csv")
 
@@ -164,7 +165,7 @@ def main():
                     continue
                 with open(os.path.join(out_dir, rel), "wb") as f:
                     f.write(r.content)
-                row = dict(file=rel, label=c, source="Wikimedia Commons", title=title,
+                row = dict(file=rel, label=c, source=f"Wikimedia Commons ({args.profile})", title=title,
                            page_url=ii.get("descriptionurl", ""),
                            author=clean(meta.get("Artist", {}).get("value", ""))[:120],
                            license=lic, category=cat, synthetic=False)
