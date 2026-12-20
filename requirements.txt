@@ -1,0 +1,16 @@
+# Минимальный набор. В Colab torch/torchvision/numpy/... уже стоят — ставим только недостающее:
+#   pip install imagehash==5.0.3 pillow-heif==1.9.0
+# ТОЧНЫЕ версии всего окружения, на котором получены результаты, — в requirements-lock.txt
+# (создаётся ячейкой pip freeze в notebook.ipynb).
+torch>=2.2
+torchvision>=0.17
+numpy
+pandas
+matplotlib
+scikit-learn
+pillow
+opencv-python-headless
+pyyaml
+requests
+imagehash==5.0.3
+pillow-heif==1.9.0

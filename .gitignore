@@ -1,0 +1,21 @@
+# оригиналы с телефона (с GPS) — НЕ в репозиторий, храни у себя для защиты
+raw_test/
+# веса тяжёлые — выкладываются отдельно (ссылка в README)
+runs/*/best.pt
+# скачанные веб-картинки восстанавливаются скриптом; список и источники в data/web/sources.csv
+data/web/*/
+data/web_extra/*/
+__pycache__/
+.ipynb_checkpoints/
+*.zip
+docs/cars_overview_*
+docs/sorting_overview_*
+docs/*_overview_*
+docs/detail_*
+data/test/_ocr_tmp.jpg
+.DS_Store
+docs/cars_overview_*
+docs/sorting_overview_*
+docs/*_overview_*
+docs/detail_*
+data/test/_ocr_tmp.jpg

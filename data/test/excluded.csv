@@ -1,0 +1,4 @@
+file,car_id,reason
+chevrolet/car85/IMG_5092 17.57.38.JPG,chevrolet_car85,near_duplicate
+chevrolet/car85/IMG_5093 17.57.38.JPG,chevrolet_car85,near_duplicate
+daewoo/car50/IMG_5185.JPG,daewoo_car50,over_max_per_car

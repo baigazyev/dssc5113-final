@@ -1,0 +1,59 @@
+# Единый конфиг проекта. Классы можно поменять ДО коммита теста,
+# после коммита теста список классов не трогаем.
+
+classes:
+  - toyota
+  - hyundai
+  - kia
+  - chevrolet
+  - audi
+  - daewoo
+
+# марки, которых модель НЕ видит при обучении (папка raw_test/_other_brands):
+# проверяем, отказывается ли модель отвечать на них
+ood_folder: _other_brands
+
+# Категории Wikimedia Commons для обучающих данных (лицензии CC / public domain).
+# Скрипт обходит категорию и подкатегории (глубина depth).
+commons:
+  depth: 2
+  max_per_class: 250
+  thumb_width: 512
+  max_categories: 400
+  per_category_cap: 12     # не больше N файлов из одной (под)категории — разнообразие моделей
+  categories:
+    toyota:    ["Toyota automobiles"]
+    hyundai:   ["Hyundai automobiles"]
+    kia:       ["Kia automobiles"]
+    chevrolet: ["Chevrolet automobiles"]
+    audi:      ["Audi automobiles"]
+    daewoo:    ["Daewoo automobiles"]
+  # файлы с такими словами в имени пропускаем (салон, мотор, логотипы, игрушки)
+  skip_words: [interior, dashboard, cockpit, engine, motor, logo, badge, emblem,
+               seat, steering, wheel, rim, trunk, boot, toy, diecast,
+               lego, brochure, poster, sign, map, taillight,
+               headlight, detail, inside, innenraum, cutaway, crash]
+
+split:
+  val_fraction: 0.2        # доля валидации из веб-данных
+  seed: 0
+
+dedup:
+  hamming_within_train: 5  # pHash-расстояние: ближе = дубликат внутри train
+  hamming_vs_test: 8       # ближе к любому тест-фото = выкидываем из train (утечка)
+
+test:
+  max_side: 1024           # размер сохраняемых тест-фото в репозитории
+  car_gap_seconds: 60      # фото одного класса, снятые с паузой < 45 c = одна машина
+
+train:
+  img_size: 224
+  batch_size: 32
+  num_workers: 2
+  scratch:  {epochs: 30, lr: 0.001, weight_decay: 0.0005}
+  resnet18: {epochs: 12, lr: 0.0003, weight_decay: 0.0001}
+
+analysis:
+  bootstrap_iters: 10000
+  ece_bins: 15
+  target_selective_acc: 0.95   # порог отказа выбираем на val под эту точность
