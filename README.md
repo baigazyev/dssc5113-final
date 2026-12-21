@@ -84,7 +84,7 @@ python src/analysis.py                                # все цифры отч
 
 Чтобы воспроизвести любое число отчёта **без GPU**, достаточно запустить `python src/analysis.py`: он читает только `predictions/*.csv`.
 
-**Веса:** `<ссылка на Google Drive>` → распаковать в `runs/`.
+**Веса:** [weights.zip (Google Drive, 250 MB)](https://drive.google.com/file/d/14lw0sTwGTWZ3OmgefwvyksW-FbjrGa8E/view?usp=sharing) → `unzip weights.zip` в корне репозитория (создаст `runs/*/best.pt`).
 
 **Демо на новом фото (одна команда):**
 ```bash
