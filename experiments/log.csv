@@ -1,0 +1,10 @@
+run_id,tag,splits,model,seed,aug,epochs,lr,weight_decay,batch_size,status,best_epoch,val_macro_f1,n_params,train_minutes,n_train,n_val,device,torch,python,git,command
+main_resnet18_s0,main,splits.csv,resnet18,0,full,12,0.0003,0.0001,32,ok,6,0.4188,11179590,2.15,658,236,Tesla T4,2.14.1+cu130,3.13.18,f0c6e29,python src/train.py --model resnet18 --seed 0
+main_resnet18_s1,main,splits.csv,resnet18,1,full,12,0.0003,0.0001,32,ok,10,0.3403,11179590,2.17,658,236,Tesla T4,2.14.1+cu130,3.13.18,f0c6e29,python src/train.py --model resnet18 --seed 1
+main_resnet18_s2,main,splits.csv,resnet18,2,full,12,0.0003,0.0001,32,ok,6,0.3689,11179590,2.18,658,236,Tesla T4,2.14.1+cu130,3.13.18,f0c6e29,python src/train.py --model resnet18 --seed 2
+main_scratch_s0,main,splits.csv,scratch,0,full,30,0.001,0.0005,32,ok,27,0.2154,1174758,5.61,658,236,Tesla T4,2.14.1+cu130,3.13.18,f0c6e29,python src/train.py --model scratch --seed 0
+main_scratch_s1,main,splits.csv,scratch,1,full,30,0.001,0.0005,32,ok,13,0.2264,1174758,5.57,658,236,Tesla T4,2.14.1+cu130,3.13.18,f0c6e29,python src/train.py --model scratch --seed 1
+main_scratch_s2,main,splits.csv,scratch,2,full,30,0.001,0.0005,32,ok,25,0.2271,1174758,5.63,658,236,Tesla T4,2.14.1+cu130,3.13.18,f0c6e29,python src/train.py --model scratch --seed 2
+local_resnet18_s0,local,splits_local.csv,resnet18,0,full,12,0.0003,0.0001,32,ok,12,0.4958,11179590,2.34,692,203,Tesla T4,2.14.1+cu130,3.13.18,f0c6e29,python src/train.py --model resnet18 --seed 0 --tag local --splits splits_local.csv
+local_resnet18_s1,local,splits_local.csv,resnet18,1,full,12,0.0003,0.0001,32,ok,8,0.521,11179590,2.36,692,203,Tesla T4,2.14.1+cu130,3.13.18,f0c6e29,python src/train.py --model resnet18 --seed 1 --tag local --splits splits_local.csv
+local_resnet18_s2,local,splits_local.csv,resnet18,2,full,12,0.0003,0.0001,32,ok,8,0.5072,11179590,2.33,692,203,Tesla T4,2.14.1+cu130,3.13.18,f0c6e29,python src/train.py --model resnet18 --seed 2 --tag local --splits splits_local.csv

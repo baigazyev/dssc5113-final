@@ -1,0 +1,6 @@
+train=692 val=203 test=351 ood=46
+min pHash distance train-test: 10
+min pHash distance val-test:   14
+min pHash distance train-val:  10
+общих групп (автор) train/val: 0
+удалено: 5 (причины в data/removed.csv)
